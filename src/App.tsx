@@ -1,8 +1,17 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { supabase } from './supabase'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
+
 import Dashboard from './Dashboard'
 import './index.css'
 import retrivalVideo from './assets/retrivalvideo.mp4'
+import loginImg from './assets/login.png'
+import loginPasswordImg from './assets/loginpassord.png'
+import retrievAILogo from './assets/RetrievAI_logo.png'
 
 export interface CustomUser {
   id: string
@@ -18,6 +27,45 @@ function App() {
   const [fullName, setFullName] = useState('')
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
+  const [isPasswordFocused, setIsPasswordFocused] = useState(false)
+  const loginImgRef = useRef<HTMLImageElement>(null)
+  const textContainerRef = useRef<HTMLParagraphElement>(null)
+
+  useGSAP(() => {
+    if (loginImgRef.current) {
+      gsap.fromTo(loginImgRef.current,
+        { x: -150 }, // Start off-center left
+        {
+          x: 150,    // Move to off-center right
+          scrollTrigger: {
+            trigger: loginImgRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 1,
+          }
+        }
+      );
+    }
+
+    if (textContainerRef.current) {
+      gsap.fromTo(
+        textContainerRef.current.querySelectorAll('.stagger-char'),
+        { opacity: 0, x: -20 },
+        {
+          opacity: 1,
+          x: 0,
+          stagger: 0.05,
+          ease: "none",
+          scrollTrigger: {
+            trigger: textContainerRef.current,
+            start: "top 90%",
+            end: "top 60%",
+            scrub: 1,
+          }
+        }
+      );
+    }
+  }, []);
 
   // FAQ State
   const [openFaq, setOpenFaq] = useState<number | null>(null)
@@ -124,23 +172,29 @@ function App() {
     return <Dashboard user={user} onLogout={handleLogout} />
   }
 
+  const animateCharacters = (text: string) => {
+    return text.split('').map((char, index) => (
+      <span 
+        key={index} 
+        className="anim-char" 
+        style={{ animationDelay: `${index * 0.03}s` }}
+      >
+        {char === ' ' ? '\u00A0' : char}
+      </span>
+    ));
+  };
+
   return (
     <>
       <nav className="navbar">
         <div className="logo">
-          <div className="logo-icon">❤️</div>
-          <div className="logo-text">
-            <h2>RetrievAI</h2>
-            <p>Research Paper Assistant</p>
-          </div>
+          <img src={retrievAILogo} alt="RetrievAI Logo" style={{ height: '60px', objectFit: 'contain' }} />
         </div>
         
         <div className="nav-links">
           <a href="#features">Features</a>
           <a href="#how-it-works">How It Works</a>
           <a href="#use-cases">Use Cases</a>
-          <a href="#reviews">Reviews</a>
-          <a href="#faq">FAQ</a>
         </div>
         
         <div className="nav-actions">
@@ -156,9 +210,19 @@ function App() {
               <span>✨</span> AI POWERED RESEARCH ASSISTANT
             </div>
             
-            <h1>
-              Research <span className="text-gradient">Smarter,</span><br />
-              Discover <span className="text-gradient">Faster.</span>
+            <h1 className="hover-title">
+              <div style={{ whiteSpace: 'nowrap' }}>
+                {animateCharacters("Research ")}
+                <span className="text-gradient" style={{ display: 'inline-block' }}>
+                  {animateCharacters("Smarter,")}
+                </span>
+              </div>
+              <div style={{ whiteSpace: 'nowrap' }}>
+                {animateCharacters("Discover ")}
+                <span className="text-gradient" style={{ display: 'inline-block' }}>
+                  {animateCharacters("Faster.")}
+                </span>
+              </div>
             </h1>
             
             <p className="hero-subtitle">
@@ -305,85 +369,26 @@ function App() {
           </div>
         </section>
 
-        {/* Reviews Section */}
-        <section id="reviews" className="section reviews-section">
-          <div className="section-header">
-            <h2>What Users Are Saying</h2>
-            <p>Don't just take our word for it.</p>
-          </div>
-          <div className="reviews-grid">
-            <div className="review-card">
-              <div className="stars">★★★★★</div>
-              <p>"RetrievAI saved my PhD. I can now digest 5 papers a day instead of 1. The citations are incredibly accurate."</p>
-              <div className="reviewer">
-                <strong>Sarah J.</strong>
-                <span>PhD Candidate, Stanford</span>
-              </div>
-            </div>
-            <div className="review-card">
-              <div className="stars">★★★★★</div>
-              <p>"The best tool for literature reviews. I just upload a batch of PDFs and ask it to compare their methodologies."</p>
-              <div className="reviewer">
-                <strong>Dr. Michael Chen</strong>
-                <span>Lead Researcher, BioTech</span>
-              </div>
-            </div>
-            <div className="review-card">
-              <div className="stars">★★★★★</div>
-              <p>"I use this to read long legal documents and technical whitepapers. It's like having a reading assistant."</p>
-              <div className="reviewer">
-                <strong>Elena R.</strong>
-                <span>Corporate Strategist</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* FAQ Section */}
-        <section id="faq" className="section faq-section">
-          <div className="section-header">
-            <h2>Frequently Asked Questions</h2>
-          </div>
-          <div className="faq-window-container">
-            {[
-              { q: "What file types do you support?", a: "We currently support PDF, DOCX, and TXT files. We are working on adding support for EPUB and more." },
-              { q: "Is my data secure?", a: "Yes. Your documents are encrypted at rest and in transit. We never use your personal documents to train our AI models." },
-              { q: "How accurate are the citations?", a: "Extremely accurate. The AI is constrained to only use information found directly in the uploaded text and will point you to the exact page number." },
-              { q: "Can I cancel my subscription?", a: "Yes, you can cancel at any time from your account settings. You will retain access until the end of your billing cycle." }
-            ].map((faq, index) => (
-              <div className="glass-card faq-window" key={index}>
-                <div className="card-header">
-                  <div className="dot red"></div>
-                  <div className="dot yellow"></div>
-                  <div className="dot green"></div>
-                </div>
-                <div className="card-body faq-body">
-                  <div className="faq-chat-item">
-                    <div 
-                      className="mock-message user faq-clickable" 
-                      onClick={() => toggleFaq(index)}
-                    >
-                      {faq.q}
-                      <span className="faq-toggle-icon">{openFaq === index ? '−' : '+'}</span>
-                    </div>
-                    <div className={`faq-answer-wrapper ${openFaq === index ? 'open' : ''}`}>
-                      <div className="mock-message ai faq-answer-bubble">
-                        {faq.a}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
         {/* Login / Register Section (Moved to Bottom) */}
         <section id="login" className="section auth-section">
           <div className="auth-wrapper bottom-auth">
             <div className="auth-text">
-              <h2>Ready to dive in?</h2>
-              <p>Create your account today and start researching smarter.</p>
+              <h2 style={{ color: '#ef4444' }}>Ready to dive in?</h2>
+              <p ref={textContainerRef}>
+                {"Create your account today and start researching smarter.".split('').map((char, i) => (
+                  <span key={i} className="stagger-char" style={{ display: 'inline-block' }}>
+                    {char === ' ' ? '\u00A0' : char}
+                  </span>
+                ))}
+              </p>
+              <div className="auth-image-container" style={{ marginTop: '2rem', textAlign: 'center', overflow: 'hidden' }}>
+                <img 
+                  ref={loginImgRef}
+                  src={isPasswordFocused ? loginPasswordImg : loginImg} 
+                  alt="Login Status" 
+                  style={{ maxWidth: '100%', maxHeight: '300px', objectFit: 'contain' }}
+                />
+              </div>
             </div>
             <div className="auth-container glass-card">
               <div className="auth-header">
@@ -434,6 +439,8 @@ function App() {
                     required 
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    onFocus={() => setIsPasswordFocused(true)}
+                    onBlur={() => setIsPasswordFocused(false)}
                   />
                 </div>
 
@@ -455,8 +462,7 @@ function App() {
       <footer className="footer">
         <div className="footer-content">
           <div className="footer-logo">
-            <div className="logo-icon">❤️</div>
-            <h2>RetrievAI</h2>
+            <img src={retrievAILogo} alt="RetrievAI Logo" style={{ height: '45px', objectFit: 'contain' }} />
           </div>
           <p>© 2026 RetrievAI. All rights reserved.</p>
         </div>

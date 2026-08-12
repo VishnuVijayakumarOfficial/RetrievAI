@@ -213,16 +213,16 @@ body {
   display: flex;
   flex-direction: column;
   max-width: 1200px;
-  margin: 2rem auto 4rem auto;
-  padding: 2rem 5% 4rem 5%;
-  gap: 3rem;
+  margin: 2rem auto 1rem auto;
+  padding: 2rem 5% 1rem 5%;
+  gap: 1.5rem;
   align-items: center;
   text-align: center;
 }
 
 .hero-content {
   width: 100%;
-  max-width: 800px;
+  max-width: 1200px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -244,11 +244,48 @@ body {
 }
 
 .hero-content h1 {
-  font-size: 4.5rem;
-  font-weight: 800;
-  line-height: 1.1;
+  font-size: 8rem;
+  font-weight: 900;
+  line-height: 1;
   margin-bottom: 1.5rem;
   color: #111;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-content h1 .anim-char {
+  display: inline-block;
+  transition: transform 0.4s cubic-bezier(0.250, 0.460, 0.450, 0.940);
+  cursor: default;
+}
+
+.hero-content h1 .anim-char:hover {
+  -webkit-animation: scale-down-center 0.4s cubic-bezier(0.250, 0.460, 0.450, 0.940) both;
+          animation: scale-down-center 0.4s cubic-bezier(0.250, 0.460, 0.450, 0.940) both;
+}
+
+@-webkit-keyframes scale-down-center {
+  0% {
+    -webkit-transform: scale(1);
+            transform: scale(1);
+  }
+  100% {
+    -webkit-transform: scale(0.3);
+            transform: scale(0.3);
+  }
+}
+@keyframes scale-down-center {
+  0% {
+    -webkit-transform: scale(1);
+            transform: scale(1);
+  }
+  100% {
+    -webkit-transform: scale(0.3);
+            transform: scale(0.3);
+  }
 }
 
 .hero-subtitle {
@@ -482,6 +519,16 @@ body {
 }
 
 /* Use Cases */
+.use-cases-section {
+  padding: 6rem 5%;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('./assets/reviewbg.png');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
 .use-cases-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -489,12 +536,14 @@ body {
 }
 
 .use-case-card {
-  background: white;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
   border-radius: 1rem;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   padding: 2.5rem 2rem;
   text-align: center;
   transition: transform 0.3s;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
 }
 
 .use-case-card:hover {
@@ -772,9 +821,9 @@ body {
 
 /* Footer */
 .footer {
-  background: #111;
+  background: var(--gradient-red);
   color: white;
-  padding: 3rem 5%;
+  padding: 0.1rem 3%;
 }
 
 .footer-content {
@@ -796,7 +845,7 @@ body {
 }
 
 .footer p {
-  color: #888;
+  color: rgba(255, 255, 255, 0.8);
   font-size: 0.9rem;
 }
 
