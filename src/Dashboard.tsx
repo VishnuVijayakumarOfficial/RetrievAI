@@ -42,6 +42,15 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
   const [question, setQuestion] = useState('')
   const [messages, setMessages] = useState<Message[]>([])
   const [asking, setAsking] = useState(false)
+  const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [docToDelete, setDocToDelete] = useState<number | null>(null)
+  
+  const showToast = (msg: string) => {
+    setToastMessage(msg)
+    setTimeout(() => {
+      setToastMessage(null)
+    }, 3000)
+  }
   
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const floatingRef = useRef<HTMLDivElement>(null)
@@ -70,8 +79,15 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
     }
   }, [messages, activeDoc, user.id])
 
-  const handleDeleteDoc = async (docId: number) => {
-    if (!window.confirm("Are you sure you want to delete this document?")) return;
+  const handleDeleteDoc = (docId: number) => {
+    setDocToDelete(docId)
+    setActiveDocMenu(null)
+  }
+
+  const confirmDeleteDoc = async () => {
+    if (docToDelete === null) return;
+    const docId = docToDelete;
+    
     try {
       const res = await fetch(`http://localhost:8000/documents/${docId}`, {
         method: 'DELETE'
@@ -91,8 +107,13 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
       }
     } catch (e) {
       console.error(e)
+      showToast('Error deleting document.')
     }
-    setActiveDocMenu(null)
+    setDocToDelete(null)
+  }
+
+  const cancelDeleteDoc = () => {
+    setDocToDelete(null)
   }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -227,7 +248,7 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
       }
 
     } catch (error) {
-      alert('Error uploading file.')
+      showToast('Error uploading file.')
       console.error(error)
       setUploading(false)
     }
@@ -296,6 +317,25 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
 
   return (
     <div className="dashboard-layout">
+      {toastMessage && (
+        <div className="toast-notification">
+          {toastMessage}
+        </div>
+      )}
+
+      {docToDelete !== null && (
+        <div className="confirm-modal-overlay">
+          <div className="confirm-modal">
+            <h3>Delete Document</h3>
+            <p>Are you sure you want to delete this document? This action cannot be undone.</p>
+            <div className="confirm-modal-actions">
+              <button className="btn-cancel" onClick={cancelDeleteDoc}>Cancel</button>
+              <button className="btn-confirm" onClick={confirmDeleteDoc}>Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {flyAnimation && (
         <div ref={floatingRef} style={{ position: 'fixed', top: 0, left: 0, zIndex: 9999, width: '80px', height: '80px' }}>
           <div className="paper-spinner">
@@ -610,13 +650,6 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
           )}
           
           {/* Other Tabs */}
-          {activeTab === 'history' && (
-            <div style={{padding: '3rem', textAlign: 'center'}}>
-              <History size={64} color="#cbd5e1" style={{marginBottom: '1rem'}} />
-              <h2 style={{fontSize: '1.5rem', marginBottom: '0.5rem'}}>Chat History</h2>
-              <p style={{color: '#64748b'}}>Your previous conversations will appear here.</p>
-            </div>
-          )}
           
           {activeTab === 'favorites' && (
             <div style={{padding: '3rem', textAlign: 'center'}}>

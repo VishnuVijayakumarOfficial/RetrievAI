@@ -404,7 +404,7 @@ function App() {
                     <label>Full Name</label>
                     <input 
                       type="text" 
-                      placeholder="John Doe" 
+                      placeholder="Enter your full name" 
                       required 
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
@@ -416,7 +416,7 @@ function App() {
                   <label>Username</label>
                   <input 
                     type="text" 
-                    placeholder="johndoe" 
+                    placeholder="Enter your username" 
                     required 
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
@@ -427,7 +427,7 @@ function App() {
                   <label>Password</label>
                   <input 
                     type="password" 
-                    placeholder="••••••••" 
+                    placeholder="Enter your password" 
                     required 
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
