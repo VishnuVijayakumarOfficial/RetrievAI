@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect } from 'react'
 import { 
-  Home, Folder, History, Star, Settings, HelpCircle, 
-  Bell, UploadCloud, FileText, X, Trash2, 
-  Copy, ThumbsUp, ThumbsDown, FileText as FileTextIcon, 
-  List, MessageSquare, Paperclip, Send, ChevronDown, Search, Moon, Plus,
-  MoreVertical, Check, Mic
+  Home, Folder, History, Star, 
+  UploadCloud, FileText, X, Trash2, 
+  Copy, FileText as FileTextIcon, 
+  List, MessageSquare, ChevronDown, Search, Plus,
+  MoreVertical, Check
 } from 'lucide-react'
 import gsap from 'gsap'
 import type { CustomUser } from './App'
@@ -26,7 +26,7 @@ interface Message {
   sourcePage?: number
 }
 
-const mockRecentDocs = [] // Deprecated, using state instead
+
 
 export default function Dashboard({ onLogout, user }: DashboardProps) {
   const [activeTab, setActiveTab] = useState('dashboard')
