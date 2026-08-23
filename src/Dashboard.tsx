@@ -26,7 +26,7 @@ interface Message {
   sourcePage?: number
 }
 
-
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 export default function Dashboard({ onLogout, user }: DashboardProps) {
   const [activeTab, setActiveTab] = useState('dashboard')
@@ -89,7 +89,7 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
     const docId = docToDelete;
     
     try {
-      const res = await fetch(`http://localhost:8000/documents/${docId}`, {
+      const res = await fetch(`${API_URL}/documents/${docId}`, {
         method: 'DELETE'
       })
       if (res.ok) {
@@ -135,7 +135,7 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
 
   const fetchDocuments = async (newDocId?: number) => {
     try {
-      const res = await fetch(`http://localhost:8000/documents/${user.id}`)
+      const res = await fetch(`${API_URL}/documents/${user.id}`)
       if (res.ok) {
         const data = await res.json()
         setRecentDocs(data.documents)
@@ -166,7 +166,7 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
     formData.append('user_id', user.id)
     
     try {
-      const response = await fetch('http://localhost:8000/upload', {
+      const response = await fetch(`${API_URL}/upload`, {
         method: 'POST',
         body: formData,
       })
@@ -275,7 +275,7 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
     setAsking(true)
 
     try {
-      const response = await fetch('http://localhost:8000/ask', {
+      const response = await fetch(`${API_URL}/ask`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
