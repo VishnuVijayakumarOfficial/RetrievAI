@@ -160,8 +160,8 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                     maxWidth: '80%',
                     padding: '0.75rem 1rem',
                     borderRadius: '8px',
-                    backgroundColor: msg.sender === 'user' ? 'var(--primary)' : 'white',
-                    color: msg.sender === 'user' ? 'white' : 'var(--text)',
+                    backgroundColor: msg.sender === 'user' ? 'var(--primary-red)' : 'white',
+                    color: msg.sender === 'user' ? 'white' : 'var(--text-main)',
                     border: msg.sender === 'user' ? 'none' : '1px solid #e2e8f0',
                     boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
                   }}>
