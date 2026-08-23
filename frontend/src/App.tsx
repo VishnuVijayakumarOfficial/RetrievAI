@@ -67,8 +67,7 @@ function App() {
     }
   }, []);
 
-  // FAQ State
-  const [openFaq, setOpenFaq] = useState<number | null>(null)
+
 
   // Check if user is saved in localStorage on load
   useEffect(() => {
@@ -76,7 +75,7 @@ function App() {
     if (savedUser) {
       try {
         setUser(JSON.parse(savedUser))
-      } catch (e) {
+      } catch {
         localStorage.removeItem('retrivai_user')
       }
     }
@@ -160,16 +159,9 @@ function App() {
     localStorage.removeItem('retrivai_user')
   }
 
-  const toggleFaq = (index: number) => {
-    if (openFaq === index) {
-      setOpenFaq(null)
-    } else {
-      setOpenFaq(index)
-    }
-  }
 
   if (user) {
-    return <Dashboard user={user} onLogout={handleLogout} />
+    return <Dashboard onLogout={handleLogout} />
   }
 
   const animateCharacters = (text: string) => {
