@@ -10,6 +10,7 @@ import gsap from 'gsap'
 import type { CustomUser } from './App'
 import loadingPaperImg from './assets/lodingpaper.png'
 import loginImg from './assets/login.png'
+import retrievAILogo from './assets/RetrievAI_logo.png'
 import './Dashboard.css'
 
 interface DashboardProps {
@@ -348,10 +349,7 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
       {/* Sidebar */}
       <aside className="sidebar">
         <div className="sidebar-logo">
-          <div className="logo-icon-box">
-            <span style={{color: 'white', fontWeight: 'bold', fontSize: '20px', fontFamily: 'monospace'}}>R</span>
-          </div>
-          <h1 className="sidebar-brand">Retriev<span>AI</span></h1>
+          <img src={retrievAILogo} alt="RetrievAI Logo" style={{ height: '40px', objectFit: 'contain' }} />
         </div>
 
         <nav className="nav-menu">

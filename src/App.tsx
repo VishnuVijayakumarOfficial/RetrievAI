@@ -179,7 +179,11 @@ function App() {
   return (
     <>
       <nav className="navbar">
-        <div className="logo">
+        <div 
+          className="logo" 
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          style={{ cursor: 'pointer' }}
+        >
           <img src={retrievAILogo} alt="RetrievAI Logo" style={{ height: '60px', objectFit: 'contain' }} />
         </div>
         
@@ -453,7 +457,11 @@ function App() {
 
       <footer className="footer">
         <div className="footer-content">
-          <div className="footer-logo">
+          <div 
+            className="footer-logo" 
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            style={{ cursor: 'pointer' }}
+          >
             <img src={retrievAILogo} alt="RetrievAI Logo" style={{ height: '45px', objectFit: 'contain' }} />
           </div>
           <p>© 2026 RetrievAI. All rights reserved.</p>
