@@ -161,7 +161,7 @@ function App() {
 
 
   if (user) {
-    return <Dashboard onLogout={handleLogout} />
+    return <Dashboard onLogout={handleLogout} user={user} />
   }
 
   const animateCharacters = (text: string) => {
