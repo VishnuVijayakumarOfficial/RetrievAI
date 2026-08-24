@@ -366,12 +366,18 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
             <div className="robot-avatar" style={{background: 'none'}}>
               <img src={loginImg} alt="AI Bot" style={{ width: '48px', height: '48px', objectFit: 'contain' }} />
             </div>
-            <h4>RetrievAI</h4>
+            <h4 className="animated-brand">
+              {"RetrievAI".split('').map((char, index) => (
+                <span 
+                  key={index} 
+                  className="brand-letter" 
+                  style={{ animationDelay: `${index * 0.1}s` }}
+                >
+                  {char}
+                </span>
+              ))}
+            </h4>
             <p>AI Research Assistant</p>
-            <div className="assistant-tagline">
-              <span className="highlight">Unlock knowledge.</span><br/>
-              Ask anything.
-            </div>
           </div>
         </div>
       </aside>
@@ -420,9 +426,7 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
                       <h3>AI Assistant</h3>
                     </div>
                     <div className="chat-header-actions">
-                      <button className="btn-new-chat" onClick={clearChat}>
-                        <Plus size={14} /> New Chat
-                      </button>
+
                       <button className="btn-clear" onClick={clearChat}>
                         <Trash2 size={14} /> Clear Chat
                       </button>
@@ -437,8 +441,10 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
                           className="custom-doc-dropdown-selected"
                           onClick={() => setIsDocDropdownOpen(!isDocDropdownOpen)}
                         >
-                          {activeDoc?.name || 'Select a document'}
-                          <ChevronDown size={14} color="#94a3b8" style={{marginLeft: '4px'}} />
+                          <span style={{overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>
+                            {activeDoc?.name || 'Select a document'}
+                          </span>
+                          <ChevronDown size={14} color="#f41b35" style={{marginLeft: '4px', flexShrink: 0}} />
                         </div>
                         {isDocDropdownOpen && (
                           <div className="custom-doc-dropdown-menu">
@@ -576,7 +582,7 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
               </div>
 
               {/* Left Panel (Upload) moved to Right */}
-              <div className="left-panel">
+              <div className={`left-panel ${uploading ? 'is-uploading' : ''}`}>
                 <div className="welcome-text">
                   <h2>What would you like to research today? 👋</h2>
                   <p>Upload a document and ask questions, summarize content, or explore key insights.</p>
@@ -594,13 +600,13 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
                   </div>
 
                   {uploading ? (
-                    <div className="upload-loading-container">
+                    <div className="upload-loading-container" style={{ borderColor: 'rgba(255,255,255,0.3)', background: 'transparent' }}>
                       <div className="paper-spinner">
                         <img src={loadingPaperImg} alt="Loading..." className="paper-img-1" />
                         <img src={loadingPaperImg} alt="Loading..." className="paper-img-2" />
                       </div>
-                      <p style={{fontWeight: 600, color: '#f41b35'}}>Extracting knowledge...</p>
-                      <p style={{fontSize: '0.8rem', color: '#64748b', marginTop: '4px'}}>Please wait while we process the PDF.</p>
+                      <p style={{fontWeight: 600, color: '#ffffff'}}>Extracting knowledge...</p>
+                      <p style={{fontSize: '0.8rem', color: '#f1f5f9', marginTop: '4px'}}>Please wait while we process the PDF.</p>
                     </div>
                   ) : (
                     <>

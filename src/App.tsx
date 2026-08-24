@@ -241,37 +241,6 @@ function App() {
           />
         </div>
 
-        {/* Stats Section */}
-        <section className="stats-container animate-fade-in" style={{animationDelay: '0.4s'}}>
-          <div className="stat-item">
-            <div className="stat-icon">📄</div>
-            <div className="stat-info">
-              <h3>10K+</h3>
-              <p>Papers Analyzed</p>
-            </div>
-          </div>
-          <div className="stat-item">
-            <div className="stat-icon">💬</div>
-            <div className="stat-info">
-              <h3>25K+</h3>
-              <p>Questions Answered</p>
-            </div>
-          </div>
-          <div className="stat-item">
-            <div className="stat-icon">👥</div>
-            <div className="stat-info">
-              <h3>5K+</h3>
-              <p>Happy Researchers</p>
-            </div>
-          </div>
-          <div className="stat-item">
-            <div className="stat-icon">⏱️</div>
-            <div className="stat-info">
-              <h3>5000+</h3>
-              <p>Hours Saved</p>
-            </div>
-          </div>
-        </section>
 
         {/* Features Section */}
         <section id="features" className="section features-section">

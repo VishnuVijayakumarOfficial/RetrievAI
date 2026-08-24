@@ -380,13 +380,49 @@
 .robot-avatar {
   font-size: 2.5rem;
   margin-bottom: 0.5rem;
+  animation: floatBot 3s ease-in-out infinite;
 }
 
+@keyframes floatBot {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+  100% { transform: translateY(0); }
+}
 .assistant-card h4 {
   color: #0f172a;
   font-weight: 700;
   font-size: 1rem;
   margin-bottom: 0.25rem;
+}
+
+.brand-letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateX(-15px);
+  animation: slideRedLoop 4s infinite;
+}
+
+@keyframes slideRedLoop {
+  0% {
+    opacity: 0;
+    transform: translateX(-15px);
+    color: #0f172a;
+  }
+  10% {
+    opacity: 1;
+    transform: translateX(0);
+    color: #0f172a;
+  }
+  15%, 85% {
+    opacity: 1;
+    transform: translateX(0);
+    color: #f41b35;
+  }
+  95%, 100% {
+    opacity: 0;
+    transform: translateX(5px);
+    color: #f41b35;
+  }
 }
 
 .assistant-card p {
@@ -438,12 +474,25 @@
   font-size: 1.25rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
+  animation: fadeSlideUp 0.6s ease-out forwards;
+  opacity: 0;
+  transform: translateY(15px);
 }
 
 .welcome-text p {
   color: #64748b;
   font-size: 0.85rem;
   line-height: 1.4;
+  animation: fadeSlideUp 0.6s ease-out 0.2s forwards;
+  opacity: 0;
+  transform: translateY(15px);
+}
+
+@keyframes fadeSlideUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .upload-card {
@@ -452,6 +501,88 @@
   padding: 1.25rem;
   box-shadow: 0 1px 3px rgba(0,0,0,0.05);
   border: 1px solid #e2e8f0;
+  transition: background 0.3s;
+}
+
+.left-panel.is-uploading {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem;
+  border-radius: 12px;
+  z-index: 1;
+}
+
+.left-panel.is-uploading .upload-card {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+.left-panel.is-uploading::before,
+.left-panel.is-uploading::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1500px;
+  height: 1500px;
+  background: rgba(185, 28, 28, 0.95);
+  border-radius: 40%;
+  transform: translate(-50%, 0);
+  animation: waveFill 4s linear infinite, riseUp 5s ease-in-out forwards;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.left-panel.is-uploading::after {
+  background: rgba(220, 38, 38, 0.6);
+  border-radius: 43%;
+  animation: waveFill 5s linear infinite, riseUp 5s ease-in-out forwards;
+  z-index: -2;
+}
+
+@keyframes waveFill {
+  0% { transform: translate(-50%, 0) rotate(0deg); }
+  100% { transform: translate(-50%, 0) rotate(360deg); }
+}
+
+@keyframes riseUp {
+  0% { top: 100%; }
+  100% { top: -200px; }
+}
+
+.left-panel.is-uploading > * {
+  position: relative;
+  z-index: 1;
+}
+
+.left-panel .upload-card h3,
+.left-panel .upload-card p,
+.left-panel .welcome-text h2,
+.left-panel .welcome-text p {
+  transition: color 0.5s ease-in-out;
+}
+
+.left-panel.is-uploading .upload-card h3,
+.left-panel.is-uploading .upload-card p {
+  color: white !important;
+  transition-delay: 1.5s;
+}
+
+.left-panel.is-uploading .welcome-text h2,
+.left-panel.is-uploading .welcome-text p {
+  color: white !important;
+  transition-delay: 3.5s;
+}
+
+.left-panel.is-uploading .upload-icon-wrapper {
+  background: rgba(255,255,255,0.2) !important;
+  transition: background 0.5s ease-in-out 1.5s;
+}
+
+.left-panel.is-uploading .upload-icon-wrapper svg {
+  stroke: white !important;
+  transition: stroke 0.5s ease-in-out 1.5s;
 }
 
 .upload-header {
@@ -1127,13 +1258,11 @@
   color: #0f172a;
   cursor: pointer;
   font-size: 0.85rem;
-  max-width: 250px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: 350px;
   padding: 4px 8px;
   border-radius: 6px;
   transition: background 0.2s;
+  background: #f1f5f9;
 }
 
 .custom-doc-dropdown-selected:hover {
