@@ -3,7 +3,7 @@ import {
   Home, Folder, History, Star, 
   UploadCloud, FileText, X, Trash2, 
   Copy, FileText as FileTextIcon, 
-  List, MessageSquare, ChevronDown, Search, Plus,
+  List, MessageSquare, ChevronDown, Search,
   MoreVertical, Check
 } from 'lucide-react'
 import gsap from 'gsap'
