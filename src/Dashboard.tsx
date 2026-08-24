@@ -396,8 +396,8 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
                 onClick={() => setShowDropdown(!showDropdown)} 
                 style={{cursor: 'pointer'}}
               >
-                <div className="user-avatar">{user.username.charAt(0).toUpperCase()}</div>
-                <span className="user-name">{user.full_name || user.username}</span>
+                <div className="user-avatar">{user.email.charAt(0).toUpperCase()}</div>
+                <span className="user-name">{user.full_name || user.email}</span>
                 <ChevronDown size={16} />
               </div>
               {showDropdown && (
@@ -520,7 +520,7 @@ export default function Dashboard({ onLogout, user }: DashboardProps) {
                           </div>
                           {msg.sender === 'user' && (
                             <div className="user-avatar-small">
-                              {user.username.charAt(0).toUpperCase()}
+                              {user.email.charAt(0).toUpperCase()}
                             </div>
                           )}
                         </div>

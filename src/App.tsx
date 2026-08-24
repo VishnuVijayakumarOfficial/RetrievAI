@@ -3,6 +3,7 @@ import { supabase } from './supabase'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { Eye, EyeOff } from 'lucide-react'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -15,21 +16,31 @@ import retrievAILogo from './assets/RetrievAI_logo.png'
 
 export interface CustomUser {
   id: string
-  username: string
+  email: string
   full_name?: string
 }
 
 function App() {
   const [user, setUser] = useState<CustomUser | null>(null)
   const [isLogin, setIsLogin] = useState(true)
-  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [fullName, setFullName] = useState('')
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [isPasswordFocused, setIsPasswordFocused] = useState(false)
+  const [isForgotPassword, setIsForgotPassword] = useState(false)
+  const [toastMessage, setToastMessage] = useState<string | null>(null)
   const loginImgRef = useRef<HTMLImageElement>(null)
   const textContainerRef = useRef<HTMLParagraphElement>(null)
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg)
+    setTimeout(() => {
+      setToastMessage(null)
+    }, 3000)
+  }
 
   useGSAP(() => {
     if (loginImgRef.current) {
@@ -87,23 +98,58 @@ function App() {
     setErrorMsg('')
     
     try {
+      if (isForgotPassword) {
+        // Password Reset Logic
+        if (!email.trim() || !password.trim()) {
+          throw new Error('Please enter email and new password')
+        }
+        
+        const { data: existingUser } = await supabase
+          .from('users')
+          .select('id')
+          .eq('username', email.trim())
+          .maybeSingle()
+          
+        if (!existingUser) {
+          throw new Error('No user found with this email')
+        }
+        
+        const { data: updatedRows, error } = await supabase
+          .from('users')
+          .update({ password: password })
+          .eq('username', email.trim())
+          .select()
+          
+        if (error) throw error
+        
+        if (!updatedRows || updatedRows.length === 0) {
+          throw new Error('Update failed! Check your Supabase RLS policies (you may need an UPDATE policy for this table).')
+        }
+        
+        showToast("Password updated successfully!")
+        setIsForgotPassword(false)
+        setIsLogin(true)
+        setPassword('')
+        return
+      }
+
       if (isLogin) {
         // Custom Login Logic
         const { data, error } = await supabase
           .from('users')
           .select('*')
-          .eq('username', username.trim())
+          .eq('username', email.trim())
           .eq('password', password)
           .single()
 
         if (error || !data) {
-          throw new Error('Invalid username or password')
+          throw new Error('Invalid email or password')
         }
 
         // Login successful
         const loggedInUser: CustomUser = {
           id: data.id,
-          username: data.username,
+          email: data.username,
           full_name: data.full_name
         }
         setUser(loggedInUser)
@@ -115,11 +161,11 @@ function App() {
         const { data: existingUser } = await supabase
           .from('users')
           .select('id')
-          .eq('username', username.trim())
+          .eq('username', email.trim())
           .maybeSingle()
           
         if (existingUser) {
-          throw new Error('Username already exists')
+          throw new Error('Email already exists')
         }
 
         // 2. Insert new user
@@ -127,7 +173,7 @@ function App() {
           .from('users')
           .insert([
             { 
-              username: username.trim(), 
+              username: email.trim(), 
               password: password, // Storing in plain text as requested
               full_name: fullName 
             }
@@ -140,7 +186,7 @@ function App() {
         // Automatically log them in after registration
         const newUser: CustomUser = {
           id: data.id,
-          username: data.username,
+          email: data.username,
           full_name: data.full_name
         }
         setUser(newUser)
@@ -178,6 +224,11 @@ function App() {
 
   return (
     <>
+      {toastMessage && (
+        <div className="toast-notification">
+          {toastMessage}
+        </div>
+      )}
       <nav className="navbar">
         <div 
           className="logo" 
@@ -338,7 +389,17 @@ function App() {
         <section id="login" className="section auth-section">
           <div className="auth-wrapper bottom-auth">
             <div className="auth-text">
-              <h2 style={{ color: '#ef4444' }}>Ready to dive in?</h2>
+              <h2 style={{ display: 'inline-block' }}>
+                {"Ready to dive in?".split('').map((char, index) => (
+                  <span 
+                    key={index} 
+                    className="brand-letter" 
+                    style={{ animationDelay: `${index * 0.1}s` }}
+                  >
+                    {char === ' ' ? '\u00A0' : char}
+                  </span>
+                ))}
+              </h2>
               <p ref={textContainerRef}>
                 {"Create your account today and start researching smarter.".split('').map((char, i) => (
                   <span key={i} className="stagger-char" style={{ display: 'inline-block' }}>
@@ -356,69 +417,143 @@ function App() {
               </div>
             </div>
             <div className="auth-container glass-card">
-              <div className="auth-header">
-                <button 
-                  className={`auth-tab ${isLogin ? 'active' : ''}`}
-                  onClick={() => { setIsLogin(true); setErrorMsg(''); }}
-                >
-                  Sign In
-                </button>
-                <button 
-                  className={`auth-tab ${!isLogin ? 'active' : ''}`}
-                  onClick={() => { setIsLogin(false); setErrorMsg(''); }}
-                >
-                  Register
-                </button>
-              </div>
-
-              <form onSubmit={handleAuth}>
-                {!isLogin && (
-                  <div className="form-group">
-                    <label>Full Name</label>
-                    <input 
-                      type="text" 
-                      placeholder="Enter your full name" 
-                      required 
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                    />
+              {isForgotPassword ? (
+                <>
+                  <div className="auth-header" style={{ marginBottom: '1rem', borderBottom: 'none' }}>
+                    <h3 style={{ margin: 0, color: '#0f172a' }}>Reset Password</h3>
                   </div>
-                )}
-                
-                <div className="form-group">
-                  <label>Username</label>
-                  <input 
-                    type="text" 
-                    placeholder="Enter your username" 
-                    required 
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                  />
-                </div>
-                
-                <div className="form-group">
-                  <label>Password</label>
-                  <input 
-                    type="password" 
-                    placeholder="Enter your password" 
-                    required 
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    onFocus={() => setIsPasswordFocused(true)}
-                    onBlur={() => setIsPasswordFocused(false)}
-                  />
-                </div>
-
-                {errorMsg && (
-                  <div className="error-message">
-                    {errorMsg}
+                  <form onSubmit={handleAuth}>
+                    <div className="form-group">
+                      <label>Email</label>
+                      <input 
+                        type="email" 
+                        placeholder="Enter your email" 
+                        required 
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label>New Password</label>
+                      <div className="password-input-container">
+                        <input 
+                          type={showPassword ? "text" : "password"} 
+                          placeholder="Enter your new password" 
+                          required 
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          onFocus={() => setIsPasswordFocused(true)}
+                          onBlur={() => setIsPasswordFocused(false)}
+                          style={{ paddingRight: '2.5rem' }}
+                        />
+                        <div 
+                          className="password-toggle-icon" 
+                          onClick={() => setShowPassword(!showPassword)}
+                        >
+                          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {errorMsg && (
+                      <div className="error-message">
+                        {errorMsg}
+                      </div>
+                    )}
+                    
+                    <button type="submit" className="submit-btn" disabled={loading}>
+                      {loading ? 'Processing...' : 'Update Password'}
+                    </button>
+                    
+                    <div style={{ textAlign: 'center', marginTop: '1rem' }}>
+                      <a href="#" style={{ fontSize: '0.85rem', color: '#f41b35', textDecoration: 'none', fontWeight: 500 }} onClick={(e) => { e.preventDefault(); setIsForgotPassword(false); setErrorMsg(''); }}>
+                        Back to Login
+                      </a>
+                    </div>
+                  </form>
+                </>
+              ) : (
+                <>
+                  <div className="auth-header">
+                    <button 
+                      className={`auth-tab ${isLogin ? 'active' : ''}`}
+                      onClick={() => { setIsLogin(true); setErrorMsg(''); }}
+                    >
+                      Sign In
+                    </button>
+                    <button 
+                      className={`auth-tab ${!isLogin ? 'active' : ''}`}
+                      onClick={() => { setIsLogin(false); setErrorMsg(''); }}
+                    >
+                      Register
+                    </button>
                   </div>
-                )}
-                
-                <button type="submit" className="submit-btn" disabled={loading}>
-                  {loading ? 'Processing...' : (isLogin ? 'Sign In' : 'Create Account')}
-                </button>
-              </form>
+
+                  <form onSubmit={handleAuth}>
+                    {!isLogin && (
+                      <div className="form-group">
+                        <label>Full Name</label>
+                        <input 
+                          type="text" 
+                          placeholder="Enter your full name" 
+                          required 
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                        />
+                      </div>
+                    )}
+                    
+                    <div className="form-group">
+                      <label>Email</label>
+                      <input 
+                        type="email" 
+                        placeholder="Enter your email" 
+                        required 
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                      />
+                    </div>
+                    
+                    <div className="form-group">
+                      <label>Password</label>
+                      <div className="password-input-container">
+                        <input 
+                          type={showPassword ? "text" : "password"} 
+                          placeholder="Enter your password" 
+                          required 
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          onFocus={() => setIsPasswordFocused(true)}
+                          onBlur={() => setIsPasswordFocused(false)}
+                          style={{ paddingRight: '2.5rem' }}
+                        />
+                        <div 
+                          className="password-toggle-icon" 
+                          onClick={() => setShowPassword(!showPassword)}
+                        >
+                          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </div>
+                      </div>
+                    </div>
+
+                    {isLogin && (
+                      <div className="forgot-password" style={{ textAlign: 'right', marginTop: '-10px', marginBottom: '15px' }}>
+                        <a href="#" style={{ fontSize: '0.85rem', color: '#f41b35', textDecoration: 'none', fontWeight: 500 }} onClick={(e) => { e.preventDefault(); setIsForgotPassword(true); setErrorMsg(''); }}>Forgot Password?</a>
+                      </div>
+                    )}
+
+                    {errorMsg && (
+                      <div className="error-message">
+                        {errorMsg}
+                      </div>
+                    )}
+                    
+                    <button type="submit" className="submit-btn" disabled={loading}>
+                      {loading ? 'Processing...' : (isLogin ? 'Sign In' : 'Create Account')}
+                    </button>
+                  </form>
+                </>
+              )}
             </div>
           </div>
         </section>
